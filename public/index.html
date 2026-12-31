@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f2eb">
+  <title>Specora IQ — Requirements, made clear</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c1220;
+      --surface: #111a2b;
+      --surface-2: #172338;
+      --surface-3: #1d2b42;
+      --line: #27364d;
+      --text: #edf3fa;
+      --muted: #91a0b6;
+      --teal: #4fe0c1;
+      --blue: #8db4ff;
+      --orange: #ffbd7a;
+      --red: #ff8e9b;
+      --radius: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 9% -8%, rgba(52, 94, 151, .20), transparent 34rem),
+        radial-gradient(ellipse at 95% 3%, rgba(33, 155, 132, .09), transparent 30rem),
+        var(--bg);
+    }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+    .shell { max-width: 1440px; margin: auto; padding: 0 42px 64px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 76px; border-bottom: 1px solid rgba(145,160,182,.14);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+      color: #0a1a22; background: var(--teal); font-weight: 900; box-shadow: 0 0 24px rgba(79,224,193,.2);
+    }
+    .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    .top-actions, .row { display: flex; align-items: center; gap: 10px; }
+    .top-actions { color: var(--muted); font-size: 12px; }
+    .dot { width: 7px; height: 7px; margin-right: 7px; display: inline-block; border-radius: 50%; background: var(--teal); box-shadow: 0 0 12px var(--teal); }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px;
+      background: var(--surface-2); cursor: pointer; transition: .18s ease;
+      font-size: 12px; font-weight: 680;
+    }
+    .button:hover { transform: translateY(-1px); border-color: #476080; background: var(--surface-3); }
+    .button.primary { color: #09201e; border-color: var(--teal); background: var(--teal); }
+    .button.primary:hover { background: #76ebd1; }
+    .button.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .button.small { min-height: 32px; padding: 0 10px; font-size: 11px; }
+    .button:disabled { opacity: .55; cursor: wait; transform: none; }
+    .hero { display: flex; justify-content: space-between; align-items: end; gap: 30px; padding: 42px 0 28px; }
+    .eyebrow { color: var(--teal); font-size: 10px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    h1 { margin: 10px 0 9px; font-size: clamp(29px, 4vw, 43px); letter-spacing: -.055em; line-height: 1.08; }
+    .hero p { max-width: 630px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .hero-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .workbench { display: grid; grid-template-columns: minmax(0, 1fr) 276px; gap: 18px; align-items: start; }
+    .main-column { min-width: 0; }
+    .source-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .panel, .source-card, .side-card, .metric-card {
+      border: 1px solid var(--line); border-radius: var(--radius); background: rgba(17,26,43,.88);
+      box-shadow: 0 12px 40px rgba(0,0,0,.10);
+    }
+    .source-card { overflow: hidden; }
+    .source-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 17px 12px; }
+    .source-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 750; }
+    .source-icon { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px; color: var(--blue); background: rgba(141,180,255,.12); font-size: 12px; }
+    .source-card:nth-child(2) .source-icon { color: var(--orange); background: rgba(255,189,122,.12); }
+    .source-head small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 500; }
+    .word-count { color: #78889e; font-size: 10px; }
+    .source-card textarea {
+      display: block; width: 100%; min-height: 185px; resize: vertical; padding: 12px 17px 16px;
+      border: 0; border-top: 1px solid rgba(145,160,182,.10); color: var(--text); background: transparent;
+      font-size: 12px; line-height: 1.65;
+    }
+    textarea::placeholder { color: #607087; }
+    .source-foot { display: flex; justify-content: space-between; padding: 0 16px 13px; color: #708098; font-size: 10px; }
+    .source-foot button { padding: 0; border: 0; color: var(--blue); background: none; cursor: pointer; font-size: 10px; }
+    .analyze-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 15px 0 22px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(17,26,43,.64); }
+    .analyze-note { color: var(--muted); font-size: 11px; }
+    .analyze-note strong { color: var(--text); }
+    .analyze-actions { display: flex; gap: 8px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 22px 2px 12px; }
+    .section-heading h2 { margin: 0; font-size: 14px; letter-spacing: -.02em; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 11px; background: rgba(17,26,43,.75); }
+    .tab { padding: 8px 12px; border: 0; border-radius: 7px; color: var(--muted); background: transparent; cursor: pointer; font-size: 11px; font-weight: 650; }
+    .tab.active { color: var(--text); background: var(--surface-3); box-shadow: inset 0 0 0 1px rgba(145,160,182,.12); }
+    .tab-count { margin-left: 5px; color: #73839a; font-size: 10px; }
+    #workspace { min-height: 210px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 15px; }
+    .metric-card { padding: 14px; }
+    .metric-label { color: var(--muted); font-size: 10px; }
+    .metric-value { margin-top: 7px; font-size: 24px; font-weight: 760; letter-spacing: -.05em; }
+    .metric-sub { margin-top: 4px; color: #77869b; font-size: 10px; }
+    .panel { overflow: hidden; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .panel-head strong { font-size: 12px; }
+    .panel-head span { color: var(--muted); font-size: 10px; }
+    .list { display: grid; }
+    .req-row { display: grid; grid-template-columns: 78px 1fr 104px 86px; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid rgba(145,160,182,.09); }
+    .req-row:last-child { border-bottom: 0; }
+    .req-id { color: var(--teal); font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .req-text { color: #dce5ef; font-size: 11px; line-height: 1.5; }
+    .req-meta { color: var(--muted); font-size: 10px; }
+    .badge { display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 20px; font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .badge.high, .badge.critical { color: #ffadb6; background: rgba(255,142,155,.12); }
+    .badge.medium { color: #ffd09c; background: rgba(255,189,122,.12); }
+    .badge.low { color: #a4b2c5; background: rgba(145,160,182,.12); }
+    .badge.draft { color: #a9c5ff; background: rgba(141,180,255,.12); }
+    .badge.conflict { color: #ffadb6; background: rgba(255,142,155,.12); }
+    .badge.ambiguity { color: #ffd09c; background: rgba(255,189,122,.12); }
+    .badge.missing { color: #c4b0ff; background: rgba(196,176,255,.12); }
+    .issue { padding: 14px 16px; border-bottom: 1px solid rgba(145,160,182,.09); }
+    .issue:last-child { border-bottom: 0; }
+    .issue-top { display: flex; align-items: center; gap: 8px; }
+    .issue-top strong { font-size: 11px; }
+    .issue p { margin: 8px 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .issue textarea { width: 100%; min-height: 58px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: #0e1726; font-size: 11px; resize: vertical; }
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+    .control, .toolbar input {
+      min-height: 33px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
+      color: var(--text); background: #101a2a; font-size: 10px;
+    }
+    .toolbar input { width: 175px; }
+    .empty { padding: 34px 18px; text-align: center; color: var(--muted); font-size: 11px; }
+    .empty strong { display: block; margin-bottom: 7px; color: var(--text); font-size: 13px; }
+    .sidebar { display: grid; gap: 12px; padding-top: 2px; }
+    .side-card { padding: 15px; }
+    .side-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 11px; font-weight: 750; }
+    .side-title span { color: var(--muted); font-size: 10px; font-weight: 500; }
+    .progress { height: 5px; overflow: hidden; border-radius: 6px; background: #253148; }
+    .progress > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #46bba9, var(--teal)); transition: width .25s ease; }
+    .progress-label { display: flex; justify-content: space-between; margin-top: 8px; color: var(--muted); font-size: 10px; }
+    .activity { display: grid; gap: 13px; }
+    .activity-item { display: flex; gap: 9px; color: #d1dbe7; font-size: 10px; line-height: 1.45; }
+    .activity-icon { flex: 0 0 23px; display: grid; place-items: center; width: 23px; height: 23px; border-radius: 7px; color: var(--teal); background: rgba(79,224,193,.1); }
+    .activity-item small { display: block; margin-top: 3px; color: #73839a; font-size: 9px; }
+    .help-card { border-color: rgba(79,224,193,.2); background: linear-gradient(145deg, rgba(35,91,87,.22), rgba(17,26,43,.9)); }
+    .help-card p { margin: 0 0 12px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .authbar { flex-wrap: wrap; justify-content: flex-end; gap: 7px; padding: 11px 0; margin-bottom: 1px; border-bottom: 1px solid rgba(145,160,182,.14); }
+    .authbar input { width: 148px; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: var(--surface); font-size: 10px; }
+    .authbar button { height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: var(--surface-2); cursor: pointer; font-size: 10px; }
+    .authbar button.p { color: #09201e; border-color: var(--teal); background: var(--teal); }
+    #msg { min-height: 14px; color: var(--muted); font-size: 10px; text-align: right; }
+    .toast { position: fixed; right: 22px; bottom: 20px; z-index: 4; max-width: min(390px, calc(100vw - 32px)); padding: 11px 15px; border: 1px solid #3a5264; border-radius: 10px; color: var(--text); background: #172538; box-shadow: 0 10px 35px #0007; font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .footer { margin-top: 28px; color: #63738a; font-size: 10px; text-align: center; }
+    @media (max-width: 980px) {
+      .shell { padding-right: 24px; padding-left: 24px; }
+      .workbench { grid-template-columns: minmax(0, 1fr) 230px; }
+      .hero { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 760px) {
+      .shell { padding: 0 14px 40px; }
+      .topbar { min-height: 62px; }
+      .top-actions { display: none; }
+      .source-grid, .workbench { grid-template-columns: 1fr; }
+      .sidebar { grid-template-columns: 1fr 1fr; }
+      .help-card { grid-column: 1 / -1; }
+      .hero { padding: 30px 0 22px; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .req-row { grid-template-columns: 60px 1fr 75px; gap: 8px; }
+      .req-row .req-source { display: none; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .tabs { width: 100%; overflow-x: auto; }
+      .tab { white-space: nowrap; }
+      .analyze-row { align-items: flex-start; flex-direction: column; }
+      .authbar { justify-content: flex-start; }
+      .authbar input { width: calc(50% - 5px); flex-grow: 1; }
+    }
+    @media (max-width: 430px) {
+      .sidebar { grid-template-columns: 1fr; }
+      .help-card { grid-column: auto; }
+      .hero-actions, .analyze-actions { width: 100%; }
+      .hero-actions .button, .analyze-actions .button { flex: 1; }
+      .toolbar { width: 100%; flex-wrap: wrap; }
+      .toolbar input { flex: 1; min-width: 130px; }
+    }
+    :root {
+      color-scheme: light;
+      --bg: #f3f2eb;
+      --surface: #fffefa;
+      --surface-2: #f7f7f1;
+      --surface-3: #eceee5;
+      --line: #dedfd5;
+      --text: #26342e;
+      --muted: #6d776f;
+      --teal: #2f705b;
+      --blue: #466c7b;
+      --orange: #a2683f;
+      --red: #a84e4b;
+      --radius: 10px;
+    }
+    body { background: var(--bg); }
+    .shell { max-width: 1320px; }
+    .topbar { border-color: #dedfd5; }
+    .brand-mark {
+      color: #fffefa; background: #315f4c; border-radius: 7px; box-shadow: none;
+    }
+    .brand small { letter-spacing: .08em; }
+    .dot { box-shadow: none; }
+    .button {
+      border-color: #d7d9cf; border-radius: 7px; background: #fffefa;
+      color: #34443b; transition: background .15s ease, border-color .15s ease;
+    }
+    .button:hover { transform: none; border-color: #aab8a9; background: #f6f7f0; }
+    .button.primary { color: #fffefa; border-color: #315f4c; background: #315f4c; }
+    .button.primary:hover { background: #264f3e; }
+    .button.ghost { color: #6d776f; }
+    .hero { padding-top: 37px; padding-bottom: 25px; }
+    .eyebrow { color: #55725f; letter-spacing: .13em; }
+    h1 {
+      max-width: 680px; color: #26342e; font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 4vw, 48px); font-weight: 500; letter-spacing: -.04em; line-height: 1.05;
+    }
+    .hero p { color: #66736b; font-size: 13px; }
+    .panel, .source-card, .side-card, .metric-card {
+      border-color: #dedfd5; border-radius: 10px; background: #fffefa;
+      box-shadow: 0 2px 6px rgba(37, 49, 39, .025);
+    }
+    .source-head { padding-top: 14px; }
+    .source-icon { border-radius: 6px; color: #466c7b; background: #edf2f1; }
+    .source-card:nth-child(2) .source-icon { color: #a2683f; background: #f6f0e9; }
+    .source-card textarea { color: #34443b; border-color: #e7e7de; }
+    .source-card textarea::placeholder { color: #9aa198; }
+    .source-foot { color: #818a80; }
+    .source-foot button { color: #426d58; }
+    .analyze-row { border-color: #dedfd5; border-radius: 9px; background: #eeefe7; }
+    .analyze-note { color: #6d776f; }
+    .analyze-note strong { color: #34443b; }
+    .tabs { border-color: #dedfd5; border-radius: 8px; background: #eeefe7; }
+    .tab { color: #68746b; }
+    .tab.active { color: #26342e; background: #fffefa; box-shadow: 0 1px 3px rgba(37,49,39,.08); }
+    .tab-count { color: #818a80; }
+    .metric-card { padding: 13px 15px; }
+    .metric-label, .metric-sub, .req-meta { color: #778177; }
+    .metric-value { color: #30483b; font-family: Georgia, "Times New Roman", serif; font-weight: 500; }
+    .panel-head { border-color: #e7e7de; }
+    .panel-head span { color: #778177; }
+    .req-row, .issue { border-color: #ecece5; }
+    .req-id { color: #426d58; }
+    .req-text { color: #34443b; }
+    .badge.high, .badge.critical, .badge.conflict { color: #984b47; background: #f8ecea; }
+    .badge.medium, .badge.ambiguity { color: #95613c; background: #f7f0e7; }
+    .badge.low { color: #68746b; background: #eff0eb; }
+    .badge.draft { color: #496574; background: #edf2f2; }
+    .badge.missing { color: #655b7e; background: #f0eef5; }
+    .issue p { color: #6d776f; }
+    .issue textarea, .control, .toolbar input {
+      border-color: #dfe1d7; border-radius: 7px; color: #34443b; background: #fffefa;
+    }
+    .issue textarea::placeholder, .toolbar input::placeholder { color: #9aa198; }
+    .empty { color: #6d776f; }
+    .empty strong { color: #34443b; }
+    .progress { background: #e6e8df; }
+    .progress > i { background: #50806b; }
+    .activity-item { color: #46564b; }
+    .activity-icon { border-radius: 6px; color: #426d58; background: #edf3ee; }
+    .help-card { border-color: #dce4d9; background: #f8f8f2; }
+    .help-card p { color: #6d776f; }
+    .authbar { border-color: #dedfd5; }
+    .authbar input {
+      border-color: #d7d9cf; border-radius: 6px; color: #34443b; background: #fffefa;
+    }
+    .authbar button {
+      border-color: #d7d9cf; border-radius: 6px; color: #34443b; background: #fffefa;
+    }
+    .authbar button.p { color: #fffefa; border-color: #315f4c; background: #315f4c; }
+    #msg, .footer { color: #7d867d; }
+    .toast { border-color: #d7d9cf; border-radius: 8px; color: #34443b; background: #fffefa; box-shadow: 0 8px 26px rgba(37,49,39,.14); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>specora iq<small>requirements intelligence</small></div>
+      </div>
+      <div class="top-actions"><span><i class="dot"></i>Workspace ready</span><span>•</span><span>Private by design</span></div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Product requirements workspace</div>
+          <h1>A clear record of what<br>you’re building.</h1>
+          <p>Compare the brief with stakeholder notes, keep decisions tied to their sources, and follow up on the details that still need an answer.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="button" id="loadDemo">Open sample project</button>
+          <button class="button ghost" id="clearProject">Clear workspace</button>
+        </div>
+      </section>
+      <section class="workbench" aria-label="Requirements workbench">
+        <div class="main-column">
+          <div class="source-grid">
+            <section class="source-card">
+              <div class="source-head">
+                <div class="source-title"><span class="source-icon">A</span><span>Product brief<small>What are we building?</small></span></div>
+                <span class="word-count" id="countA">0 words</span>
+              </div>
+              <textarea id="a" aria-label="Product brief" placeholder="Paste your product brief, PRD, or feature request here..."></textarea>
+              <div class="source-foot"><span>Source A · Brief</span><button data-source-clear="a">Clear text</button></div>
+            </section>
+            <section class="source-card">
+              <div class="source-head">
+                <div class="source-title"><span class="source-icon">B</span><span>Stakeholder notes<small>What else should we know?</small></span></div>
+                <span class="word-count" id="countB">0 words</span>
+              </div>
+              <textarea id="b" aria-label="Stakeholder notes" placeholder="Add customer feedback, stakeholder notes, or constraints..."></textarea>
+              <div class="source-foot"><span>Source B · Notes</span><button data-source-clear="b">Clear text</button></div>
+            </section>
+          </div>
+          <div class="analyze-row">
+            <div class="analyze-note"><strong>Ready when you are.</strong> Analyze both sources to surface requirements and open questions.</div>
+            <div class="analyze-actions">
+              <button class="button small" id="sampleAnalyze">Run sample analysis</button>
+              <button class="button primary" id="analyze">Analyze sources <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <div class="section-heading">
+            <div><h2>Project workspace</h2><p id="projectSubtitle">Your analysis will show up here.</p></div>
+            <nav class="tabs" aria-label="Workspace sections">
+              <button class="tab active" data-tab="Overview">Overview</button>
+              <button class="tab" data-tab="Requirements">Requirements <span class="tab-count" id="reqTabCount">0</span></button>
+              <button class="tab" data-tab="Issues">Open questions <span class="tab-count" id="issueTabCount">0</span></button>
+              <button class="tab" data-tab="Client email">Client email</button>
+            </nav>
+          </div>
+          <div id="workspace" aria-live="polite"></div>
+          <div id="msg" role="status"></div>
+        </div>
+        <aside class="sidebar">
+          <section class="side-card">
+            <div class="side-title">Analysis progress <span id="progressPercent">0%</span></div>
+            <div class="progress"><i id="progressBar" style="width:0%"></i></div>
+            <div class="progress-label"><span id="progressLabel">Waiting for sources</span><span id="progressCount">0 / 2</span></div>
+          </section>
+          <section class="side-card">
+            <div class="side-title">At a glance <span>live</span></div>
+            <div class="activity" id="activity">
+              <div class="activity-item"><span class="activity-icon">↗</span><span>Add source material to get started.<small>Your project stays in this browser until you save it.</small></span></div>
+            </div>
+          </section>
+          <section class="side-card help-card">
+            <div class="side-title">A useful first step <span>TIP</span></div>
+            <p>Try the interactive demo to explore requirement extraction, conflict review, and client-ready questions.</p>
+            <button class="button small" id="tipDemo">Explore the demo <span>→</span></button>
+          </section>
+        </aside>
+      </section>
+      <footer class="footer">Specora IQ · Requirements workspace</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    var $ = selector => document.querySelector(selector);
+    var views = {};
+    var tab = 'Overview';
+    var D = { a: '', b: '', reqs: [], issues: [], changes: [] };
+    var toastTimer;
+    var demoA = `Project: Member portal refresh
+
+We need a responsive member portal where customers can:
+- Sign in with email and password, and reset a forgotten password.
+- View their current plan, invoices, and recent account activity.
+- Update their contact details and notification preferences.
+- Find answers in a searchable help center.
+
+The portal should feel simple and trustworthy. Account details must be protected.`;
+    var demoB = `Notes from the kickoff
+
+- The portal must work on mobile and desktop.
+- Login should support email and password. A one-time code is also required for sign-in.
+- Show invoices from the last 24 months; finance asked for 36 months.
+- Customer support wants the help center to suggest relevant articles as someone types.
+- The first release is expected in 10 weeks.
+- Please don't make members create a new account if they already use the legacy portal.`;
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+    function notify(message) {
+      const el = $('#toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+    function countWords(text) {
+      const words = text.trim().match(/\S+/g);
+      return words ? words.length : 0;
+    }
+    function updateSourceCounts() {
+      const a = $('#a').value;
+      const b = $('#b').value;
+      $('#countA').textContent = `${countWords(a)} words`;
+      $('#countB').textContent = `${countWords(b)} words`;
+      const complete = Number(Boolean(a.trim())) + Number(Boolean(b.trim()));
+      const percent = complete * 50;
+      $('#progressBar').style.width = `${percent}%`;
+      $('#progressPercent').textContent = `${percent}%`;
+      $('#progressCount').textContent = `${complete} / 2`;
+      $('#progressLabel').textContent = complete === 2 ? 'Sources ready to analyze' : complete === 1 ? 'One source added' : 'Waiting for sources';
+    }
+    function save() {
+      D.a = $('#a').value;
+      D.b = $('#b').value;
+      localStorage.setItem('specora-project', JSON.stringify(D));
+      updateSourceCounts();
+    }
+    function sampleResults(a, b) {
+      const combined = `${a}\n${b}`;
+      const reqs = [
+        { text: 'Members can sign in to the portal using email and password.', src: 'Source A', type: 'Functional', pri: 'High', status: 'Draft' },
+        { text: 'Members can reset a forgotten password.', src: 'Source A', type: 'Security', pri: 'High', status: 'Draft' },
+        { text: 'Members can view their plan, invoices, and recent account activity.', src: 'Source A', type: 'Functional', pri: 'High', status: 'Draft' },
+        { text: 'Members can update contact details and notification preferences.', src: 'Source A', type: 'Functional', pri: 'Medium', status: 'Draft' },
+        { text: 'The portal must work on mobile and desktop.', src: 'Source B', type: 'UI/UX', pri: 'High', status: 'Draft' },
+        { text: 'Sign-in must support both password and a one-time code.', src: 'Source B', type: 'Security', pri: 'High', status: 'Draft' },
+        { text: 'The help center should suggest relevant articles while members type.', src: 'Source B', type: 'UI/UX', pri: 'Medium', status: 'Draft' },
+        { text: 'Existing legacy-portal members should not need to create a new account.', src: 'Source B', type: 'Integration', pri: 'High', status: 'Draft' }
+      ];
+      const issues = [
+        { kind: 'Conflict', title: 'Invoice history period differs', detail: 'The brief says to show invoices from the last 24 months, while finance requested 36 months.', q: 'Should the portal display 24 or 36 months of invoice history?', ans: '' },
+        { kind: 'Ambiguity', title: 'Sign-in methods need a decision', detail: 'The brief specifies email and password. Stakeholder notes add a one-time code, but do not say whether it replaces or supplements password sign-in.', q: 'Should the one-time code be an additional verification step or an alternative sign-in method?', ans: '' },
+        { kind: 'Missing', title: 'Legacy account migration is undefined', detail: 'The notes say existing members should not create a new account, but do not define account matching or migration behavior.', q: 'How should existing legacy accounts be matched and migrated?', ans: '' }
+      ];
+      const sourceBHasDeadline = /10 weeks|deadline|launch|release/i.test(b);
+      if (sourceBHasDeadline) issues.push({ kind: 'Ambiguity', title: 'Release scope and timing', detail: 'A 10-week target is noted, but the brief does not define which capabilities are required for the first release.', q: 'Which capabilities are essential for the first release?', ans: '' });
+      if (!combined.trim()) return { reqs: [], issues: [] };
+      return { reqs: reqs.map((req, i) => ({ ...req, id: `REQ-${String(i + 1).padStart(3, '0')}` })), issues };
+    }
+    function badge(value) {
+      const key = String(value || '').toLowerCase().replace(/[^a-z]+/g, '-');
+      return `<span class="badge ${key}">${esc(value || 'Unspecified')}</span>`;
+    }
+    function renderMetrics() {
+      const reqs = D.reqs || [];
+      const issues = D.issues || [];
+      const high = reqs.filter(r => r.pri === 'High' || r.pri === 'Critical').length;
+      return `<div class="metrics">
+        <div class="metric-card"><div class="metric-label">Requirements</div><div class="metric-value">${reqs.length}</div><div class="metric-sub">captured from sources</div></div>
+        <div class="metric-card"><div class="metric-label">Need attention</div><div class="metric-value">${issues.filter(i => !i.ans || !i.ans.trim()).length}</div><div class="metric-sub">open questions to resolve</div></div>
+        <div class="metric-card"><div class="metric-label">High priority</div><div class="metric-value">${high}</div><div class="metric-sub">critical or high priority</div></div>
+        <div class="metric-card"><div class="metric-label">Answered</div><div class="metric-value">${issues.filter(i => i.ans && i.ans.trim()).length}</div><div class="metric-sub">questions with a decision</div></div>
+      </div>`;
+    }
+    function renderReqRows(items) {
+      if (!items.length) return '<div class="empty"><strong>No requirements match.</strong>Try another search or run an analysis.</div>';
+      return `<div class="list">${items.map(req => `<div class="req-row">
+        <span class="req-id">${esc(req.id)}</span><span class="req-text">${esc(req.text)}</span>
+        <span class="req-meta req-source">${esc(req.src)}</span><span>${badge(req.pri)}</span>
+      </div>`).join('')}</div>`;
+    }
+    function renderOverview() {
+      const preview = D.reqs.slice(0, 4);
+      const openIssues = D.issues.filter(issue => !issue.ans || !issue.ans.trim());
+      const activities = [
+        D.reqs.length ? `<div class="activity-item"><span class="activity-icon">✓</span><span>${D.reqs.length} requirements captured<small>Review priority and source in Requirements</small></span></div>` : '',
+        openIssues.length ? `<div class="activity-item"><span class="activity-icon">!</span><span>${openIssues.length} questions need a decision<small>Capture answers in Open questions</small></span></div>` : '',
+        D.reqs.length && !openIssues.length ? '<div class="activity-item"><span class="activity-icon">✓</span><span>Looking good — no open questions.<small>Your analysis is ready to share.</small></span></div>' : ''
+      ].filter(Boolean);
+      $('#activity').innerHTML = activities.length ? activities.join('') : '<div class="activity-item"><span class="activity-icon">↗</span><span>Add source material to get started.<small>Your project stays in this browser until you save it.</small></span></div>';
+      $('#projectSubtitle').textContent = D.reqs.length ? `${D.reqs.length} requirements · ${openIssues.length} open questions` : 'Your analysis will show up here.';
+      $('#workspace').innerHTML = renderMetrics() + (D.reqs.length
+        ? `<section class="panel"><div class="panel-head"><strong>Recently captured requirements</strong><button class="button small" data-tab="Requirements">View all →</button></div>${renderReqRows(preview)}</section>`
+        : '<section class="panel"><div class="empty"><strong>Your project starts with two sources.</strong>Load the demo or add your own brief and stakeholder notes, then analyze them together.</div></section>');
+    }
+    function renderRequirements() {
+      const query = ($('#reqSearch')?.value || '').trim().toLowerCase();
+      const filtered = D.reqs.filter(r => !query || `${r.text} ${r.id} ${r.src} ${r.type} ${r.pri}`.toLowerCase().includes(query));
+      $('#projectSubtitle').textContent = `${D.reqs.length} requirements captured`;
+      $('#workspace').innerHTML = `${renderMetrics()}<section class="panel">
+        <div class="panel-head"><div><strong>Requirement register</strong><span> · Each item keeps its source and priority</span></div>
+          <div class="toolbar"><input id="reqSearch" type="search" value="${esc(query)}" placeholder="Search requirements…" aria-label="Search requirements">
+          <button class="button small" id="exportReqs">Export JSON</button></div>
+        </div>${renderReqRows(filtered)}</section>`;
+      const input = $('#reqSearch');
+      input.addEventListener('input', () => {
+        const cursor = input.selectionStart;
+        renderRequirements();
+        $('#reqSearch').focus();
+        $('#reqSearch').setSelectionRange(cursor, cursor);
+      });
+    }
+    function renderIssues() {
+      const issues = D.issues || [];
+      $('#projectSubtitle').textContent = `${issues.filter(i => !i.ans || !i.ans.trim()).length} open questions`;
+      $('#workspace').innerHTML = `${renderMetrics()}<section class="panel">
+        <div class="panel-head"><strong>Questions for your stakeholders</strong><span>Answers are saved in this workspace</span></div>
+        ${issues.length ? issues.map((issue, index) => `<article class="issue">
+          <div class="issue-top">${badge(issue.kind)}<strong>${esc(issue.title)}</strong></div>
+          <p>${esc(issue.detail)}</p><label class="req-meta" for="answer-${index}">${esc(issue.q)}</label>
+          <textarea id="answer-${index}" data-answer="${index}" placeholder="Add a decision or stakeholder answer…">${esc(issue.ans || '')}</textarea>
+        </article>`).join('') : '<div class="empty"><strong>No open questions.</strong>Run an analysis to check for conflicts and missing details.</div>'}
+        </section>`;
+    }
+    function draw() {
+      $('#reqTabCount').textContent = D.reqs.length;
+      $('#issueTabCount').textContent = D.issues.filter(i => !i.ans || !i.ans.trim()).length;
+      document.querySelectorAll('.tab[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
+      if (tab === 'Requirements') renderRequirements();
+      else if (tab === 'Issues') renderIssues();
+      else if (views[tab]) {
+        $('#workspace').innerHTML = views[tab]();
+        $('#projectSubtitle').textContent = 'A clear follow-up, ready to send.';
+      } else renderOverview();
+      updateSourceCounts();
+    }
+    function loadDemo() {
+      $('#a').value = demoA;
+      $('#b').value = demoB;
+      D = { a: demoA, b: demoB, ...sampleResults(demoA, demoB), changes: [] };
+      save();
+      tab = 'Overview';
+      draw();
+      notify('Demo loaded — explore the results below.');
+    }
+    function runAnalysis(sampleOnly) {
+      const a = $('#a').value.trim();
+      const b = $('#b').value.trim();
+      if (!a && !b) {
+        notify('Add a brief or notes first, or load the interactive demo.');
+        return;
+      }
+      if (!sampleOnly) {
+        notify('Sign in and use “Analyse with AI” for AI-powered analysis. Sample analysis is available now.');
+        return;
+      }
+      D = { a, b, ...sampleResults(a, b), changes: [] };
+      save();
+      tab = 'Overview';
+      draw();
+      notify(`Sample analysis complete: ${D.reqs.length} requirements, ${D.issues.length} questions.`);
+    }
+    function loadSaved() {
+      const saved = localStorage.getItem('specora-project');
+      if (!saved) return false;
+      try {
+        const data = JSON.parse(saved);
+        if (!data || typeof data !== 'object') throw new Error('Saved project is invalid.');
+        D = { a: '', b: '', reqs: [], issues: [], changes: [], ...data };
+        $('#a').value = D.a || '';
+        $('#b').value = D.b || '';
+        return true;
+      } catch (error) {
+        localStorage.removeItem('specora-project');
+        notify('Could not read the saved project. A fresh workspace is ready.');
+        return false;
+      }
+    }
+    document.addEventListener('click', event => {
+      const target = event.target.closest('button');
+      if (!target) return;
+      if (target.dataset.tab) {
+        tab = target.dataset.tab;
+        draw();
+      } else if (target.id === 'loadDemo' || target.id === 'tipDemo') loadDemo();
+      else if (target.id === 'sampleAnalyze') runAnalysis(true);
+      else if (target.id === 'analyze') runAnalysis(false);
+      else if (target.id === 'clearProject') {
+        D = { a: '', b: '', reqs: [], issues: [], changes: [] };
+        $('#a').value = '';
+        $('#b').value = '';
+        localStorage.removeItem('specora-project');
+        tab = 'Overview';
+        draw();
+        notify('Workspace cleared.');
+      } else if (target.dataset.sourceClear) {
+        $(`#${target.dataset.sourceClear}`).value = '';
+        updateSourceCounts();
+      } else if (target.id === 'exportReqs') {
+        const blob = new Blob([JSON.stringify(D.reqs, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'specora-requirements.json';
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+    });
+    document.addEventListener('input', event => {
+      if (event.target.id === 'a' || event.target.id === 'b') updateSourceCounts();
+      if (event.target.dataset.answer !== undefined) {
+        D.issues[Number(event.target.dataset.answer)].ans = event.target.value;
+        save();
+        $('#issueTabCount').textContent = D.issues.filter(i => !i.ans || !i.ans.trim()).length;
+      }
+    });
+    views['Client email'] = () => {
+      const questions = D.issues.filter(issue => !issue.ans || !issue.ans.trim()).map((issue, i) => `${i + 1}. ${issue.q} (about: ${issue.title})`);
+      const mail = questions.length
+        ? `Subject: Questions before we start\n\nHello,\n\nPlease help us confirm these points:\n\n${questions.join('\n')}\n\nThank you.`
+        : 'No open questions.';
+      return `<div class="panel"><div class="panel-head"><strong>Client-ready follow-up</strong><button class="button small" id="copyMail">Copy email</button></div><div style="padding:14px"><textarea id="mail" style="width:100%;min-height:230px;padding:13px;border:1px solid var(--line);border-radius:7px;color:var(--text);background:#fffefa;font-size:12px;line-height:1.6;resize:vertical">${esc(mail)}</textarea></div></div>`;
+    };
+    document.addEventListener('click', async event => {
+      if (event.target.closest('#copyMail')) {
+        try {
+          await navigator.clipboard.writeText($('#mail').value);
+          notify('Email copied to clipboard.');
+        } catch {
+          $('#mail').select();
+          notify('Select and copy the email text.');
+        }
+      }
+    });
+    $('#a').addEventListener('input', updateSourceCounts);
+    $('#b').addEventListener('input', updateSourceCounts);
+    loadSaved();
+    draw();
+  </script>
+  <script src="/extra.js"></script>
+</body>
+</html>
